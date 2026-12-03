@@ -654,3 +654,11 @@ used in the analysis.
 - [Performance of protein language models in model organisms](https://doi.org/10.1093/nargab/lqae078)
 - [Application of FANTASIA to functional annotation of dark proteomes](https://doi.org/10.1038/s42003-025-08651-2)
 - [Protocol explaining FANTASIA](https://doi.org/10.1007/978-1-0716-4623-6_8)
+# Embedding pooling compatibility
+
+New sequence embeddings use residue-only mean pooling. Control, boundary, and
+padding tokens are excluded from the mean, while required control tokens remain
+in model inputs. Existing lookup artifacts or cached embeddings may use a
+different convention and must be versioned or regenerated and evaluated before
+they are compared with new embeddings. Historical ProtT5 lookups may also use
+a different input prefix.
