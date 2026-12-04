@@ -1,11 +1,17 @@
-# FANTASIA Lite usage reference
+# FANTASIA Lite 1.3 usage reference
 
 This page contains details intentionally kept out of the main README.
 
 ## Lookup bundle
 
-The reference is a UniProt November 2025 snapshot generated with PIS v3.1.0.
-It includes EXP, IDA, IPI, IMP, IGI, IEP, TAS, and IC evidence codes.
+Lite 1.3 uses the [GOA `2026-11` lookup bundle](../README.md#download-the-lookup-bundle), built from UniProt GOA GCRP and UniProtKB `2026_04`. It includes EXP, IDA, IPI, IMP, IGI, IEP, TAS, and IC evidence codes.
+
+> [!WARNING]
+> **Do not use a lookup bundle from Lite 1.2 or earlier with Lite 1.3.**
+> Install all three GOA `2026-11` files together, regenerate query embeddings
+> made with earlier versions, and rebuild any FAISS indexes. Mixing old and new
+> vectors can silently change the transferred GO annotations. See the
+> [upgrade instructions](../README.md#upgrading-from-an-earlier-release).
 
 | File | Purpose |
 |---|---|
@@ -13,20 +19,17 @@ It includes EXP, IDA, IPI, IMP, IGI, IEP, TAS, and IC evidence codes.
 | `annotations.json` | GO annotations and evidence |
 | `accessions.json` | Reference and UniProt identifiers |
 
-`annotations.json` and `accessions.json` each contain 124,397 entries, with
-621,024 GO annotation rows. Embedding coverage is model-dependent:
+`annotations.json` and `accessions.json` each contain 106,291 reference sequences, covering 107,420 UniProt accessions before sequence deduplication. The bundle contains 589,959 direct GO annotation rows. Last-layer embedding coverage is model-dependent:
 
 | Reference space | Embeddings | Dimension |
 |---|---:|---:|
-| ESM-2 | 124,363 | 1,280 |
-| ProstT5 | 124,248 | 1,024 |
-| ProtT5 | 124,239 | 1,024 |
-| Ankh3-Large | 124,338 | 1,536 |
-| ESM3c | 124,397 | 1,152 |
+| ESM-2 | 106,291 | 1,280 |
+| ProstT5 | 106,240 | 1,024 |
+| ProtT5 | 106,240 | 1,024 |
+| Ankh3-Large | 106,278 | 1,536 |
+| ESM3c | 106,291 | 1,152 |
 
-The lookup bundle has five spaces, but the built-in Lite embedder currently
-supports end-to-end ProtT5 and Ankh3-Large runs. Other spaces require compatible
-externally generated query embeddings.
+The built-in Lite embedder supports all five reference spaces. Lookup uses the final layer. For externally generated query embeddings, match the reference checkpoint and preprocessing and use residue-only mean pooling on the final layer.
 
 ## Complete pipeline defaults
 

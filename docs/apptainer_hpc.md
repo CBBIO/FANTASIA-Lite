@@ -1,5 +1,11 @@
 # Apptainer on HPC systems with offline compute nodes
 
+> [!WARNING]
+> **Use a Lite 1.3 image with the [GOA `2026-11` lookup bundle](../README.md#download-the-lookup-bundle).**
+> Start with a fresh lookup directory, regenerate embeddings made with earlier
+> versions, and rebuild any FAISS indexes from the new bundle. See the
+> [upgrade instructions](../README.md#upgrading-from-an-earlier-release).
+
 This integration leaves the programs under `src/` unchanged. The image contains
 a preinstalled Python environment. Because the current pipeline retains its
 dependency installer, the image replaces its `pip` executable with a validation
@@ -149,14 +155,19 @@ An undefined variable produces an error naming the field and variable; expanded
 paths must still be absolute. Variables are substituted once, without shell
 execution: `${NAME:-default}` and `$(command)` are not supported. Use `$$` for
 a literal dollar sign. Container destinations are literal absolute paths and
-do not undergo variable or home-directory expansion. This feature is in the
-host launcher, so updating the repository is enough to use it with an existing
-SIF.
+do not undergo variable or home-directory expansion. The host launcher handles
+the expansion. Annotation runs use the Lite code packaged in the SIF, so select
+a SIF built from Lite 1.3.
 
-The YAML also specifies the image, the Apptainer cache, the URL of a specific
-Zenodo bundle release, and the archive's SHA-256. Do not rely solely on the
-concept DOI: record a specific release URL and obtain or calculate its
-checksum before publishing the configuration.
+The YAML also specifies the image, the Apptainer cache, the archive URL for the
+[GOA `2026-11` lookup bundle](../README.md#download-the-lookup-bundle), and
+the archive's SHA-256. Use the version-specific archive URL and checksum.
+
+> [!WARNING]
+> Do not point `storage.lookup.host` at an earlier release's lookup directory.
+> `prepare` reuses an existing directory when all three lookup files are present.
+> Configure a fresh lookup directory and update the URL and checksum before
+> preparing the new bundle. See [the upgrade instructions](../README.md#upgrading-from-an-earlier-release).
 
 The launcher requires Python 3 with PyYAML on the host where it is invoked.
 The host Python environment does not need PyTorch or Transformers.
