@@ -40,9 +40,9 @@ storage:
     container: /srv/fantasia/staging
     mode: rw
 
-# Replace REPLACE_WITH_RELEASE with the published record ID for this archive.
+# GOA 2026-11 bundle for FANTASIA Lite 1.3.
 assets:
   lookup:
-    url: https://zenodo.org/records/REPLACE_WITH_RELEASE/files/fantasia_lite_goa_2026_11.tgz
+    url: https://zenodo.org/records/24842487/files/fantasia_lite_goa_2026_11.tgz?download=1
     sha256: "b44a9ddfe28d44a14f9bd90f527d496c2340b2ee7d5692dfc76f88cfa9c0d03b"
     archive_name: fantasia_lite_goa_2026_11.tgz

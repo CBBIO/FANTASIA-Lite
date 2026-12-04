@@ -89,8 +89,9 @@ The **GOA `2026-11`** lookup bundle for **Lite 1.3** uses the UniProt GOA GCRP a
 
 ### Download the lookup bundle
 
-The version-specific download link for `fantasia_lite_goa_2026_11.tgz` is pending publication.
-The [previous Zenodo record](https://doi.org/10.5281/zenodo.21485626) is for reproducing runs made with the earlier Lite release.
+Download the archive and its checksum for Lite 1.3. [GOA `2026-11` archive](https://zenodo.org/records/24842487/files/fantasia_lite_goa_2026_11.tgz?download=1) · [SHA-256 file](https://zenodo.org/records/24842487/files/fantasia_lite_goa_2026_11.tgz.sha256?download=1) · [Zenodo record and provenance](https://doi.org/10.5281/zenodo.24842487)
+
+For reproducing runs made with the earlier Lite release, use its [archived Zenodo record](https://doi.org/10.5281/zenodo.21485626) with the corresponding older code.
 
 If you already have the GOA November 2026 bundle, place its `lookup_table.npz`, `annotations.json`, and `accessions.json` together in `data/lookup/`. The [usage reference](docs/usage_reference.md#lookup-bundle) lists the expected file contents and model coverage.
 
@@ -312,10 +313,10 @@ mkdir -p data/lookup
 
 ### 2. Install the reference bundle
 
-For a fresh setup, extract the [GOA `2026-11` archive](#download-the-lookup-bundle) from the repository root and check that all three files are in place. If you are upgrading, [move the old lookup directory aside first](#upgrading-from-an-earlier-release).
+For a fresh setup, place the [GOA `2026-11` archive and its checksum](#download-the-lookup-bundle) in the repository root. Verify the checksum, extract the archive, and check that all three files are in place. If you are upgrading, [move the old lookup directory aside first](#upgrading-from-an-earlier-release).
 
 ```bash
-tar -xzf fantasia_lite_goa_2026_11.tgz
+sha256sum -c fantasia_lite_goa_2026_11.tgz.sha256 && tar -xzf fantasia_lite_goa_2026_11.tgz
 test -s data/lookup/lookup_table.npz
 test -s data/lookup/annotations.json
 test -s data/lookup/accessions.json
@@ -632,8 +633,8 @@ Pérez-Canales, F. M., Domínguez-Rodríguez, À., Carbonetto, B., Fernández, R
 NAR Genomics and Bioinformatics, 8(3), lqag106.
 [DOI: 10.1093/nargab/lqag106](https://doi.org/10.1093/nargab/lqag106)
 
-Please also cite this repository and the version-specific Zenodo lookup record
-used in the analysis.
+Please also cite this repository and the version-specific lookup record used in
+the analysis. For Lite 1.3, cite the [GOA `2026-11` bundle, DOI 10.5281/zenodo.24842487](https://doi.org/10.5281/zenodo.24842487).
 
 ### Related publications
 
