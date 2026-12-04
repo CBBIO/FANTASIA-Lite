@@ -153,10 +153,15 @@ do not undergo variable or home-directory expansion. This feature is in the
 host launcher, so updating the repository is enough to use it with an existing
 SIF.
 
-The YAML also specifies the image, the Apptainer cache, the URL of a specific
-Zenodo bundle release, and the archive's SHA-256. Do not rely solely on the
-concept DOI: record a specific release URL and obtain or calculate its
-checksum before publishing the configuration.
+The YAML also specifies the image, the Apptainer cache, the archive URL for the
+[GOA November 2026 lookup bundle](../README.md#download-the-lookup-bundle), and
+the archive's SHA-256. Use the version-specific archive URL and checksum.
+
+> [!WARNING]
+> Do not point `storage.lookup.host` at an earlier release's lookup directory.
+> `prepare` reuses an existing directory when all three lookup files are present.
+> Configure a fresh lookup directory and update the URL and checksum before
+> preparing the new bundle. See [the upgrade instructions](../README.md#upgrading-from-an-earlier-release).
 
 The launcher requires Python 3 with PyYAML on the host where it is invoked.
 The host Python environment does not need PyTorch or Transformers.

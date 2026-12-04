@@ -5,6 +5,9 @@
 
 FANTASIA Lite generates deep learning embeddings and performs nearest-neighbor annotation transfer, while intentionally removing the service stack used by the full project. The bundled lookup table covers five reference embedding spaces, and the built-in Lite embedder can generate matching query embeddings for all five model families exposed through the local CLI.
 
+> [!WARNING]
+> **Do not use a lookup bundle from an earlier release with this version of FANTASIA Lite.** Earlier bundles were built with different pooling or input preprocessing for some models. A run can finish successfully and still return different neighbors and GO annotations. Install the matching [GOA November 2026 bundle](#download-the-lookup-bundle) and follow the [upgrade instructions](#upgrading-from-an-earlier-release).
+
 The simplest way to run it is:
 
 ```bash
@@ -14,10 +17,8 @@ The simplest way to run it is:
 For an Apptainer/Singularity deployment on an HPC system where compute nodes
 have no Internet access, see [the offline HPC guide](docs/apptainer_hpc.md).
 
-Before any annotation run can work, create `data/lookup/`, then download the
-required lookup data from [Zenodo](https://doi.org/10.5281/zenodo.19742925). These
-directories are intentionally not tracked by Git and are not created by a
-fresh clone:
+Before running annotation, create `data/lookup/` and install the
+[GOA November 2026 lookup bundle](#download-the-lookup-bundle):
 
 ```bash
 mkdir -p data/lookup
@@ -69,7 +70,7 @@ Compared with the earlier Lite V0 branch, Lite V1.1includes several practical im
 
 ## Installation Requirements
 - Python 3.12 for full model support. ESM-C uses `esm==3.2.3`, which currently supports Python `>=3.12,<3.13`; all-five-model runs therefore require Python 3.12.
-- Required lookup bundle (`lookup_table.npz`, `annotations.json`, `accessions.json`) from [Zenodo](https://doi.org/10.5281/zenodo.19742925) placed in `data/lookup/` before running the pipeline
+- [GOA November 2026 lookup bundle](#download-the-lookup-bundle) (`lookup_table.npz`, `annotations.json`, `accessions.json`) in `data/lookup/`
 - Internet connection for automatic dependency installation
 - Sufficient disk space for outputs, embeddings, model downloads, and the managed virtual environment. CUDA environments and five-model runs can require several GB.
 - Optional NVIDIA GPU with CUDA support. The default installer uses the current package index unless `--torch-index` or `TORCH_INDEX` is explicitly set.
@@ -80,35 +81,28 @@ Compared with the earlier Lite V0 branch, Lite V1.1includes several practical im
 ## Lookup Table Details
 
 
-The FANTASIA Lite V1.1lookup table is built from the **UniProt November 2025 release** and includes only proteins with experimental evidence, ensuring high-quality functional annotations. All data was generated using PIS v3.1.0, the internal system used to extract and preprocess UniProt, PDB, and GOA data.
+The **GOA November 2026** lookup bundle uses the UniProt GOA GCRP annotation snapshot dated 27 November 2026, UniProtKB `2026_04` sequences, and GO Basic dated 23 November 2026. Its vectors use residue-only mean pooling and contain the last layer for each model.
 
-**Lookup bundle Zenodo concept DOI:** [10.5281/zenodo.19742925](https://doi.org/10.5281/zenodo.19742925)
+### Download the lookup bundle
 
-Use this concept DOI to cite the lookup table or access its latest published
-version. Individual releases also have version-specific DOIs.
+The version-specific download link for GOA November 2026 is pending publication.
+The [previous Zenodo record](https://doi.org/10.5281/zenodo.21485626) is for reproducing runs made with the earlier Lite release.
 
-### Core Statistics
-- **Reference entries in `accessions.json`**: 124,397
-- **Annotated reference entries in `annotations.json`**: 124,397
-- **Total GO annotation rows in `annotations.json`**: 621,024
+If you already have the GOA November 2026 bundle, place its `lookup_table.npz`, `annotations.json`, and `accessions.json` together in `data/lookup/`. The [usage reference](docs/usage_reference.md#lookup-bundle) lists the expected file contents and model coverage.
 
-### Embedding Coverage
-- **ESM-2**: 124,363 embeddings
-- **ProstT5**: 124,248 embeddings
-- **ProtT5-XL-UniRef50**: 124,239 embeddings
-- **Ankh3-Large**: 124,338 embeddings
-- **ESM3c**: 124,397 embeddings
+### Upgrading from an earlier release
 
-These are the measured per-model embedding counts in the current lookup bundle. `annotations.json` and `accessions.json` both contain `124,397` entries, while the individual model spaces in `lookup_table.npz` can differ slightly in coverage.
+1. Move the previous `data/lookup/` directory aside and install all three new files together in a fresh directory. On HPC, point `storage.lookup.host` to the new directory.
+2. Regenerate query embeddings made with an earlier release before running lookup. Use `--reuse-embeddings` only with embeddings generated using the corrected preprocessing and pooling for the same model and layer.
+3. Use a fresh FAISS cache directory for this bundle or run with `--rebuild-faiss-index` to rebuild from the new lookup.
 
 ### Package Contents
-The Zenodo deposition provides the three essential lookup files both as the
-single convenience archive `fantasia_lite_data_folder.tgz` and as separate
-downloads. The archive contains:
+
+The bundle contains 106,291 annotated reference sequences and 589,959 direct GO annotation rows:
 
 1. **`lookup_table.npz`**
    - Precomputed protein embeddings for ESM-2, ProstT5, ProtT5, Ankh3-Large, and ESM3c
-   - Last-layer compressed embeddings for all reference sequences
+   - Last-layer float32 embeddings, with coverage that varies by model
    - Enables fast nearest-neighbor search during annotation
    - Format: NumPy .npz archive
 
@@ -138,8 +132,10 @@ downloads. The archive contains:
 - The default fast Lite V1.1path is last-layer lookup with cosine distance, ProtT5 embeddings, and `k=1`. Layered embedding export is separate from lookup.
 - Layer selection is intended for embedding-only workflows. The bundled lookup workflow uses the standard last-layer embeddings and does not switch lookup behavior based on `--layer-indices`.
 
-### GO Evidence Codes (Experimental Only)
-The lookup table includes only high-confidence experimental annotations:
+### GO Evidence Codes
+
+The reference retains direct annotations with these evidence codes:
+
 - **EXP** — Inferred from Experiment
 - **IDA** — Inferred from Direct Assay
 - **IPI** — Inferred from Physical Interaction
@@ -312,19 +308,13 @@ mkdir -p data/lookup
 
 ### 2. Install the reference bundle
 
-Download `fantasia_lite_data_folder.tgz` from
-[Zenodo](https://doi.org/10.5281/zenodo.19742925), place it in the repository
-root, and extract it:
+Install the files from the [GOA November 2026 bundle](#download-the-lookup-bundle) in `data/lookup/`, then check that all three files are in place:
 
 ```bash
-tar -xzf fantasia_lite_data_folder.tgz
 test -s data/lookup/lookup_table.npz
 test -s data/lookup/annotations.json
 test -s data/lookup/accessions.json
 ```
-
-The archive contains the `data/lookup/` path. Alternatively, download those
-three files separately into `data/lookup/`.
 
 ### 3. Run the bundled example
 
@@ -600,17 +590,7 @@ The bundled Lite lookup table currently contains last-layer reference embeddings
 - **Ankh3-Large**
 - **ESM3c**
 
-So the lookup bundle is broader than the built-in Lite embedder. The lookup side is not limited to only two model spaces; the current local embedding CLI is the narrower component.
-
-### Current End-to-End Lite Pipeline
-
-The current built-in end-to-end Lite pipeline is intended for the last-layer models that the Lite embedder can generate directly today:
-- **ProtT5**
-- **Ankh3**
-
-If you provide externally generated embeddings that match the lookup bundle keys and format, the lookup layer itself is separate and can in principle operate on the additional lookup-table models as well. So the practical distinction is:
-- built-in Lite embedding CLI: currently `prot_t5` and `ankh3`, with optional layer export
-- bundled lookup table: `ESM-2`, `ProstT5`, `ProtT5`, `Ankh3-Large`, and `ESM3c`, using last-layer reference embeddings
+Lite can generate matching last-layer query embeddings for all five models. External embeddings must use the same checkpoint, preprocessing, pooling, and layer as the reference model.
 
 ## File Format Support
 - **Input**: FASTA files (`.fa`, `.faa`, `.fasta`) and gzip-compressed versions (`.fa.gz`, `.fasta.gz`)
@@ -634,7 +614,7 @@ query/model/GO/category combination.
 ## Further documentation
 
 - [Detailed usage reference](docs/usage_reference.md)
-- [Lookup-bundle audit](docs/lookup_bundle_audit_2026-04-26.md)
+- [April 2026 audit of the earlier lookup bundle](docs/lookup_bundle_audit_2026-04-26.md)
 - [FANTASIA Full](https://github.com/CBBIO/FANTASIA)
 
 ## Citation
@@ -654,11 +634,3 @@ used in the analysis.
 - [Performance of protein language models in model organisms](https://doi.org/10.1093/nargab/lqae078)
 - [Application of FANTASIA to functional annotation of dark proteomes](https://doi.org/10.1038/s42003-025-08651-2)
 - [Protocol explaining FANTASIA](https://doi.org/10.1007/978-1-0716-4623-6_8)
-# Embedding pooling compatibility
-
-New sequence embeddings use residue-only mean pooling. Control, boundary, and
-padding tokens are excluded from the mean, while required control tokens remain
-in model inputs. Existing lookup artifacts or cached embeddings may use a
-different convention and must be versioned or regenerated and evaluated before
-they are compared with new embeddings. Historical ProtT5 lookups may also use
-a different input prefix.
