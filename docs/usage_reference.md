@@ -1,13 +1,17 @@
-# FANTASIA Lite usage reference
+# FANTASIA Lite 1.3 usage reference
 
 This page contains details intentionally kept out of the main README.
 
 ## Lookup bundle
 
-Use the [GOA November 2026 bundle](../README.md#download-the-lookup-bundle), built from UniProt GOA GCRP and UniProtKB `2026_04`. It includes EXP, IDA, IPI, IMP, IGI, IEP, TAS, and IC evidence codes.
+Lite 1.3 uses the [GOA `2026-11` lookup bundle](../README.md#download-the-lookup-bundle), built from UniProt GOA GCRP and UniProtKB `2026_04`. It includes EXP, IDA, IPI, IMP, IGI, IEP, TAS, and IC evidence codes.
 
 > [!WARNING]
-> Do not use any earlier lookup bundle with this version of Lite. Mixing old reference vectors and corrected query embeddings can silently change the transferred GO annotations. See [the upgrade instructions](../README.md#upgrading-from-an-earlier-release).
+> **Do not use a lookup bundle from Lite 1.2 or earlier with Lite 1.3.**
+> Install all three GOA `2026-11` files together, regenerate query embeddings
+> made with earlier versions, and rebuild any FAISS indexes. Mixing old and new
+> vectors can silently change the transferred GO annotations. See the
+> [upgrade instructions](../README.md#upgrading-from-an-earlier-release).
 
 | File | Purpose |
 |---|---|
@@ -25,7 +29,7 @@ Use the [GOA November 2026 bundle](../README.md#download-the-lookup-bundle), bui
 | Ankh3-Large | 106,278 | 1,536 |
 | ESM3c | 106,291 | 1,152 |
 
-The built-in Lite embedder supports all five reference spaces. For externally generated query embeddings, use the same checkpoint, preprocessing, pooling, and final layer as the reference model.
+The built-in Lite embedder supports all five reference spaces. Lookup uses the final layer. For externally generated query embeddings, match the reference checkpoint and preprocessing and use residue-only mean pooling on the final layer.
 
 ## Complete pipeline defaults
 
