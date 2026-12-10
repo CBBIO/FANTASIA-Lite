@@ -93,8 +93,6 @@ Download the archive and its checksum for Lite 1.3. [GOA `2026-11` archive](http
 
 For reproducing runs made with the earlier Lite release, use its [archived Zenodo record](https://doi.org/10.5281/zenodo.21485626) with the corresponding older code.
 
-If you already have the GOA November 2026 bundle, place its `lookup_table.npz`, `annotations.json`, and `accessions.json` together in `data/lookup/`. The [usage reference](docs/usage_reference.md#lookup-bundle) lists the expected file contents and model coverage.
-
 ### Upgrading from an earlier release
 
 1. Move the previous `data/lookup/` directory aside and install all three GOA `2026-11` files together in a fresh directory. On HPC, point `storage.lookup.host` to the new directory.
