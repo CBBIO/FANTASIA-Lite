@@ -358,17 +358,35 @@ def _pool_hidden_states(
     model_name: str,
 ) -> torch.Tensor:
     """Pool token-level hidden states into one embedding per sequence."""
-    if model_name in ESM2_MODELS:
-        attention_mask = attention_mask.clone()
-        attention_mask[:, 0] = 0
-        lengths = attention_mask.sum(dim=1).clamp_min(1).to(torch.long)
-        last_indices = lengths - 1
-        batch_indices = torch.arange(attention_mask.size(0), device=attention_mask.device)
-        attention_mask[batch_indices, last_indices] = 0
-
     weights = attention_mask.unsqueeze(-1).to(hidden.dtype)
-    lengths = weights.sum(dim=1).clamp_min(1.0)
+    lengths = weights.sum(dim=1)
     return (hidden * weights).sum(dim=1) / lengths
+
+
+def _residue_mask(tokenizer: Any, inputs: Dict[str, torch.Tensor], sequences: Sequence[str]) -> torch.Tensor:
+    """Locate one token per residue while excluding control and boundary tokens."""
+    mask = torch.zeros_like(inputs["attention_mask"])
+    for row, sequence in enumerate(sequences):
+        prefix = next((p for p in ("<AA2fold> ", "<fold2AA> ", "[NLU]")
+                       if sequence.startswith(p)), "")
+        residues = sequence[len(prefix):]
+        count = len(residues.replace(" ", ""))
+        if not count:
+            raise ValueError("Cannot pool a sequence with no residues")
+        prefix_ids = tokenizer.encode(prefix, add_special_tokens=False) if prefix else []
+        residue_ids = tokenizer.encode(residues, add_special_tokens=False)
+        if len(residue_ids) != count:
+            raise ValueError("Tokenizer must produce exactly one token per residue")
+        content = prefix_ids + residue_ids
+        positions = inputs["attention_mask"][row].nonzero(as_tuple=True)[0]
+        ids = inputs["input_ids"][row, positions].tolist()
+        offsets = [i for i in range(len(ids) - len(content) + 1)
+                   if ids[i:i + len(content)] == content]
+        if len(offsets) != 1:
+            raise ValueError("Could not identify a unique residue span")
+        start = offsets[0] + len(prefix_ids)
+        mask[row, positions[start:start + count]] = 1
+    return mask
 
 
 def _compute_esmc_embeddings(
@@ -542,9 +560,7 @@ def compute_embeddings_batch(
         else:
             outputs = model(**inputs, output_hidden_states=True)
         hidden, available_layers = _collect_hidden_state_layers(outputs, model)
-    attention_mask = inputs.get("attention_mask")
-    if attention_mask is None:
-        attention_mask = torch.ones(hidden.shape[:2], device=hidden.device, dtype=torch.long)
+    attention_mask = _residue_mask(tokenizer, inputs, sequences)
     embeddings = _pool_hidden_states(hidden, attention_mask, model_name=model_name)
 
     pooled_layers: Dict[int, np.ndarray] = {}

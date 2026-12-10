@@ -3,6 +3,9 @@
 Tested on 2026-10-11 on branch `feat/apptainer-offline-hpc`. Application files
 under `src/` were unchanged.
 
+For Lite 1.3, follow the [current HPC setup](apptainer_hpc.md) and use the
+[GOA `2026-11` bundle](../README.md#download-the-lookup-bundle).
+
 ## Environment and build
 
 | Component | Observed version |

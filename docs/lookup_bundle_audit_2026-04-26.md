@@ -2,6 +2,9 @@
 
 Date: 2026-04-26
 
+This audit describes the earlier lookup bundle. For Lite 1.3, use the
+[GOA `2026-11` bundle](../README.md#download-the-lookup-bundle).
+
 This note records a quick internal audit of the bundled lookup resources in `data/lookup/` for traceability.
 
 ## Files Checked
