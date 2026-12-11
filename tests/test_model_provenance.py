@@ -46,10 +46,10 @@ class LiteModelProvenanceTests(unittest.TestCase):
 
     def test_loader_enforces_same_revision_for_tokenizer_and_model(self):
         expected = generate_embeddings.MODEL_REGISTRY["prot_t5"]
-        with patch.object(generate_embeddings, "AutoTokenizer", _Tokenizer), patch.object(
-            generate_embeddings, "AutoModel", _Model
+        with patch.object(generate_embeddings, "T5Tokenizer", _Tokenizer), patch.object(
+            generate_embeddings, "T5EncoderModel", _Model
         ), patch.object(generate_embeddings, "infer_embedding_dim", return_value=1024):
-            generate_embeddings.load_model_components("prot_t5", "cpu")
+            generate_embeddings.load_model_components("prot_t5", generate_embeddings.torch.device("cpu"))
         self.assertEqual(_Tokenizer.calls[0][0], expected["hf_id"])
         self.assertEqual(_Tokenizer.calls[0][1]["revision"], expected["revision"])
         self.assertEqual(_Model.calls[0][0], expected["hf_id"])
