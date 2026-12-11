@@ -47,6 +47,7 @@ def _configure(lookup, tmpdir: Path, table) -> None:
     lookup.limit_per_entry = 3
     lookup.lookup_batch_size = 8
     lookup.distance_metric = "euclidean"
+    lookup.lookup_backend = "numpy"
     lookup.results_path = str(tmpdir / "results.csv")
     lookup.raw_results_path = str(tmpdir / "k.3.results.csv")
 
